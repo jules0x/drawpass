@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="reactor">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrawPass — Kinetic Entropy Password Forge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-fx" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-scanlines"></div>
+  </div>
+
+  <main class="app">
+    <header class="header">
+      <div class="brand-wrap">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>DRAWPASS</h1>
+          <span class="brand-badge">ENTROPY FORGE</span>
+        </div>
+        <p class="subtitle">Scribble to destabilize the quantum pool, then drop down to lock &amp; grab.</p>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Interface theme">
+        <button type="button" class="theme-btn active" data-set-theme="reactor" title="Cyber Reactor (Crazy Mode)">
+          <span class="theme-swatch swatch-reactor"></span>
+          <span>Reactor</span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="acid" title="Acid Synth Overdrive">
+          <span class="theme-swatch swatch-acid"></span>
+          <span>Overdrive</span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="classic" title="Original Minimal Theme">
+          <span class="theme-swatch swatch-classic"></span>
+          <span>Classic</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scribble Entropy Zone -->
+    <section class="scribble-card" id="scribbleCard">
+      <div class="corner-bracket cb-tl"></div>
+      <div class="corner-bracket cb-tr"></div>
+      <div class="corner-bracket cb-bl"></div>
+      <div class="corner-bracket cb-br"></div>
+
+      <!-- Top live telemetry strip (shown in crazy themes) -->
+      <div class="telemetry-bar">
+        <span class="tele-item">VEC <strong id="teleCoords">000 : 000</strong></span>
+        <span class="tele-item">VEL <strong id="teleVel">0.0 px/ms</strong></span>
+        <span class="tele-item">POOL <strong id="telePool">0xA7F4..9C</strong></span>
+        <span class="tele-item">SAMPLES <strong id="teleSamples">0</strong></span>
+      </div>
+
+      <canvas id="scribbleCanvas"></canvas>
+
+      <div class="scribble-overlay" id="scribblePrompt">
+        <div class="scribble-icon">
+          <div class="reactor-ring ring-outer"></div>
+          <div class="reactor-ring ring-inner"></div>
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19c-4.3 0-7.8-3.4-7.8-7.7 0-3.5 2.5-6.6 6-7.4"/>
+            <path d="M12 19c4.3 0 7.8-3.4 7.8-7.7 0-3.5-2.5-6.6-6-7.4"/>
+            <path d="M12 4v15"/>
+            <path d="m8 15 4 4 4-4"/>
+          </svg>
+        </div>
+        <span class="prompt-title">UNLEASH CURSOR CHAOS HERE</span>
+        <span class="prompt-sub">Whip the mouse around, then dive down to lock</span>
+      </div>
+
+      <div class="scribble-hud">
+        <div class="entropy-pill">
+          <span class="entropy-label">Chaos Charge</span>
+          <div class="entropy-track">
+            <div class="entropy-fill" id="entropyFill"></div>
+          </div>
+          <span class="entropy-pct" id="entropyPct">0%</span>
+        </div>
+        <span class="hud-status" id="hudStatus">STANDBY</span>
+      </div>
+    </section>
+
+    <!-- Password Output Zone (directly below for natural downward motion) -->
+    <section class="output-card" id="outputCard">
+      <div class="password-box" id="passwordBox" role="button" tabindex="0" title="Click to copy password" aria-label="Generated password, click to copy">
+        <div class="password-text" id="passwordDisplay"></div>
+        <div class="password-actions">
+          <button type="button" class="regen-btn" id="regenBtn" title="Remix password from current entropy pool">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 2v6h-6"></path>
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+              <path d="M3 22v-6h6"></path>
+              <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+            </svg>
+          </button>
+          <button type="button" class="copy-btn" id="copyBtn">
+            <svg class="icon-copy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">COPY</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <div class="strength-badge" id="strengthBadge">
+          <span class="strength-dot" id="strengthDot"></span>
+          <span id="strengthText">Strong</span>
+          <span class="bits-tag" id="bitsText">~105 bits</span>
+        </div>
+        <div class="meta-right">
+          <span class="copy-hint">Click password bar or hit <kbd>Space</kbd> to copy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Settings with Sensible Defaults -->
+    <section class="settings-card">
+      <div class="setting-row length-row">
+        <div class="length-header">
+          <label for="lengthSlider">Password Length</label>
+          <div class="length-presets">
+            <button type="button" class="preset-btn" data-len="12">12</button>
+            <button type="button" class="preset-btn active" data-len="16">16</button>
+            <button type="button" class="preset-btn" data-len="24">24</button>
+            <button type="button" class="preset-btn" data-len="32">32</button>
+            <button type="button" class="preset-btn" data-len="48">48</button>
+          </div>
+          <span class="length-val" id="lengthVal">16</span>
+        </div>
+        <input type="range" id="lengthSlider" min="8" max="64" value="16" />
+      </div>
+
+      <div class="toggles-grid">
+        <label class="chip-toggle">
+          <input type="checkbox" id="optLower" checked />
+          <span class="chip-body">
+            <span class="chip-title">Lowercase</span>
+            <span class="chip-sample">a–z</span>
+          </span>
+        </label>
+
+        <label class="chip-toggle">
+          <input type="checkbox" id="optUpper" checked />
+          <span class="chip-body">
+            <span class="chip-title">Uppercase</span>
+            <span class="chip-sample">A–Z</span>
+          </span>
+        </label>
+
+        <label class="chip-toggle">
+          <input type="checkbox" id="optNumbers" checked />
+          <span class="chip-body">
+            <span class="chip-title">Numbers</span>
+            <span class="chip-sample">0–9</span>
+          </span>
+        </label>
+
+        <label class="chip-toggle">
+          <input type="checkbox" id="optSymbols" checked />
+          <span class="chip-body">
+            <span class="chip-title">Symbols</span>
+            <span class="chip-sample">!@#$%*</span>
+          </span>
+        </label>
+
+        <label class="chip-toggle wide">
+          <input type="checkbox" id="optNoAmbiguous" />
+          <span class="chip-body">
+            <span class="chip-title">Avoid ambiguous characters</span>
+            <span class="chip-sample">i l 1 L o 0 O</span>
+          </span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
